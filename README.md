@@ -71,3 +71,4 @@ Checks that `agy` is available and prints its path.
 - Unlike the codex plugin, there is no background job tracking, no status/result/cancel commands, and no Stop hook.
 - agy runs with `--dangerously-skip-permissions` in both commands (headless agy otherwise denies all shell commands). `/agy:review` and `/agy:rescue --read-only` add `--sandbox`, which blocks writes inside the repository.
 - `/agy:review` writes a temporary diff file named `.agy-review-*` in the repo root and removes it on exit.
+- Review and `/agy:rescue --read-only` use `AGY_REVIEW_TIMEOUT` for `agy --print-timeout`; it defaults to `0s`, which means wait until agy finishes. Set it to a duration such as `900s` when an explicit limit is desired. Writable rescue tasks retain the `900s` default.

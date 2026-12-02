@@ -42,6 +42,8 @@ Foreground flow:
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/agy-companion.sh" review $ARGUMENTS
 ```
 - Return the command stdout verbatim, exactly as-is.
+- If agy fails, preserve its stdout and stderr, including any partial output and the wrapper's exit-code diagnostic.
+- If Claude Code automatically moves this foreground `--wait` Bash call to the background, keep the same invocation and wait for its completion notification; then read the specific notified output file. Do not treat an empty running result as completion or relaunch it.
 - Do not paraphrase, summarize, or add commentary before or after it.
 - Do not fix any issues mentioned in the review output.
 
@@ -56,3 +58,4 @@ Bash({
 ```
 - Do not call `BashOutput` or wait for completion in this turn.
 - After launching the command, tell the user: "agy review started in the background. You will be notified when it finishes."
+- Launch it only once. If Claude Code automatically moves a foreground `--wait` Bash call to the background, keep that same invocation and wait for its completion notification. When the Bash completion notification arrives, read its specific output file and return that result; an empty result while the task is still running is not completion. If the launch itself returns a Bash/tool error, forward that original error and do not retry.

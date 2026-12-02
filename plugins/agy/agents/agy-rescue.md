@@ -2,7 +2,7 @@
 name: agy-rescue
 description: Proactively use when Claude Code is stuck, wants a second implementation or diagnosis pass, needs a deeper root-cause investigation, or should hand a substantial task to agy through the shared runtime
 model: sonnet
-tools: Bash
+tools: Bash, Read
 skills:
   - agy-cli-runtime
 ---
@@ -22,10 +22,11 @@ Forwarding rules:
 - If the user is clearly asking to continue prior agy work, such as "continue", "keep going", "resume", or "dig deeper", add `--resume` unless `--fresh` is present.
 - Leave `--model` and `--effort` unset unless the user explicitly asks for them.
 - Preserve the user's task text as-is apart from stripping routing flags.
-- Do not inspect the repository, read files, grep, summarize output, or do any follow-up work of your own.
+- Do not inspect the repository or read repository files, grep, summarize output, or do any follow-up work of your own.
 - Do not call `setup` or `review`. This subagent only forwards to `task`.
-- Return the stdout of the companion command exactly as-is.
-- If the Bash call fails or agy cannot be invoked, return nothing.
+- Return successful stdout of the companion command exactly as-is. On failure, preserve agy's stdout/stderr, including partial output and the wrapper's exit-code diagnostic.
+- If Claude Code moves the Bash call to the background, wait for the original job's completion notification. Use Read on its reported output file and forward the result. Do not start another Bash call or return an empty running result.
+- If Bash cannot start the command, forward the original tool error.
 
 Response style:
 

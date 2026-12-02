@@ -30,6 +30,6 @@ Flag mapping:
 
 Safety rules:
 - Preserve the user's task text as-is apart from stripping routing flags.
-- Do not inspect the repository, read files, grep, summarize output, or do any follow-up work.
-- Return the stdout of the `task` command exactly as-is.
-- If the Bash call fails or agy cannot be invoked, return nothing.
+- Do not inspect the repository or read repository files, grep, summarize output, or do any follow-up work.
+- Return successful stdout of the `task` command exactly as-is. On failure, preserve agy's stdout/stderr, including partial output and the wrapper's exit-code diagnostic.
+- If Claude Code moves the Bash call to the background, wait for the original job's completion notification. Use Read on its reported output file and forward the result. Do not start another Bash call or return an empty running result.

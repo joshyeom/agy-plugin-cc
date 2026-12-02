@@ -25,7 +25,9 @@ Execution mode:
 Operating rules:
 
 - The subagent is a thin forwarder only. It uses one `Bash` call to invoke `bash "${CLAUDE_PLUGIN_ROOT}/scripts/agy-companion.sh" task ...` and returns stdout as-is.
-- Return the agy stdout verbatim. Do not paraphrase, summarize, or add commentary.
+- Return successful agy stdout verbatim. On failure, preserve agy's stdout/stderr, including partial output and the wrapper's exit-code diagnostic.
+- For `--background`, launch the subagent once and wait for Claude Code's existing Agent completion notification. Return the subagent's final response as-is, whether the notification contains it directly or identifies an output file. Do not treat an empty running result as completion or restart the subagent.
+- If launching the subagent itself returns a Bash/tool error, forward that original error and do not retry.
 - Leave `--effort` and `--model` unset unless the user asks.
 - If agy is missing, stop and tell the user to run `/agy:setup`.
 - If the user did not supply a request, ask what agy should investigate or fix.

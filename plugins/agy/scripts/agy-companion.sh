@@ -3,9 +3,18 @@
 set -euo pipefail
 
 AGY="${AGY_BIN:-$(command -v agy 2>/dev/null || echo "$HOME/.local/bin/agy")}"
-TIMEOUT="900s"
+WRITABLE_TIMEOUT="900s"
+REVIEW_TIMEOUT="${AGY_REVIEW_TIMEOUT:-0s}"
 
 die() { echo "agy-companion: $*" >&2; exit 1; }
+
+run_agy() {
+  "$AGY" "$@" || {
+    local status=$?
+    echo "agy-companion: agy exited with status $status" >&2
+    return "$status"
+  }
+}
 
 cmd_setup() {
   if [[ ! -x "$AGY" ]]; then
@@ -17,18 +26,18 @@ cmd_setup() {
 }
 
 cmd_task() {
-  local flags=(--dangerously-skip-permissions) text=()
+  local flags=(--dangerously-skip-permissions) text=() timeout="$WRITABLE_TIMEOUT"
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --resume) flags+=(--continue); shift ;;
-      --read-only) flags+=(--sandbox); shift ;;
+      --read-only) flags+=(--sandbox); timeout="$REVIEW_TIMEOUT"; shift ;;
       --fresh|--background|--wait) shift ;;
       --model|--effort) [[ $# -ge 2 ]] || die "$1 needs a value"; flags+=("$1" "$2"); shift 2 ;;
       *) text+=("$1"); shift ;;
     esac
   done
   [[ ${#text[@]} -gt 0 ]] || die "task text is empty"
-  "$AGY" ${flags[@]+"${flags[@]}"} --print-timeout "$TIMEOUT" "-p=${text[*]}"
+  run_agy ${flags[@]+"${flags[@]}"} --print-timeout "$timeout" "-p=${text[*]}"
 }
 
 cmd_review() {
@@ -79,7 +88,7 @@ cmd_review() {
   prompt="Act as a code reviewer. Read the diff in the file $name in the current directory (scope: $scope). Consult other repository files as needed for context. Report only material correctness, security, or data-loss findings, each with file:line. No style nits. If there are no material findings, say so."
   if [[ ${#focus[@]} -gt 0 ]]; then prompt+=" Reviewer focus: ${focus[*]}"; fi
   prompt+=" Do not modify, create, or delete any file."
-  "$AGY" --sandbox --dangerously-skip-permissions --print-timeout "$TIMEOUT" "-p=$prompt"
+  run_agy --sandbox --dangerously-skip-permissions --print-timeout "$REVIEW_TIMEOUT" "-p=$prompt"
 }
 
 sub="${1:-}"; [[ $# -gt 0 ]] && shift
